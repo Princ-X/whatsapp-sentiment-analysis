@@ -1,0 +1,79 @@
+Create Environment 
+python -m venv venv 
+Activate Environment 
+venv\Scripts\activate 
+
+Installing Required Libraries 
+
+pip install pandas 
+
+Install NLTK 
+pip install nltk 
+
+Install Matplotlib 
+pip install matplotlib
+
+Install Streamlit 
+pip install streamlit
+
+Downloading NLP Resources 
+
+import nltk 
+nltk.download('punkt') 
+nltk.download('stopwords') 
+nltk.download('vader_lexicon') 
+
+Loading WhatsApp Data 
+The exported chat file was loaded into Python. 
+file_path = "_chat.txt" 
+with open(file_path, "r", encoding="utf-8") as file: 
+chat_data = file.read() 
+
+Parsing Chat Data Using 
+Regex 
+WhatsApp chat messages follow a pattern: 
+[date, time] user: message 
+Regex was used to extract: 
+• datetime 
+• user 
+• message 
+import re 
+pattern = 
+r'\[(\d{1,2}/\d{1,2}/\d{4},\s\d{1,2}:\d{2}:\d{2}\s[APM]+)\]\s([^:]+):\s(.*)
+' 
+messages = re.findall(pattern, chat_data) 
+
+Creating DataFrame 
+The extracted data was converted into a structured dataset. 
+import pandas as pd 
+df = pd.DataFrame( 
+messages, 
+columns=["datetime", "user", "message"] 
+) 
+
+Data Cleaning 
+The datetime column was converted into a valid date format. 
+df['datetime'] = pd.to_datetime( 
+df['datetime'], 
+errors='coerce' 
+) 
+ 
+Sentiment Analysis 
+The VADER Sentiment Analyzer from NLTK was used. 
+from nltk.sentiment import SentimentIntensityAnalyzer 
+sia = SentimentIntensityAnalyzer() 
+Each message received a sentiment score. 
+df['sentiment'] = df['message'].apply( 
+lambda x: sia.polarity_scores(x)['compound'] 
+) 
+
+Sentiment Classification 
+Messages were classified into: 
+• positive 
+• negative 
+• neutral 
+df['sentiment_type'] = df['sentiment'].apply( 
+lambda x: 
+'positive' if x > 0 
+else ('negative' if x < 0 else 'neutral') 
+)
